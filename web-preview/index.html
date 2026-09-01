@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A browser-based preview of the Clicky companion panel."
+    />
+    <title>Clicky companion panel preview</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <main class="preview-shell">
+      <p class="preview-label">Web preview</p>
+      <section class="companion-panel" aria-labelledby="panel-title">
+        <header class="panel-header">
+          <div class="brand">
+            <span class="status-dot" aria-hidden="true"></span>
+            <h1 id="panel-title">Clicky</h1>
+          </div>
+          <span id="status-text" class="status-text" aria-live="polite">Ready</span>
+          <button class="icon-button" type="button" aria-label="Close preview">×</button>
+        </header>
+
+        <div class="panel-content">
+          <p class="instruction">Hold Control+Option to talk.</p>
+
+          <section class="response-card" aria-live="polite">
+            <p class="response-label">Companion</p>
+            <p id="response-text">
+              Ask about anything on your screen. This preview keeps every response local.
+            </p>
+          </section>
+
+          <button id="push-to-talk" class="talk-button" type="button" aria-pressed="false">
+            <span class="microphone" aria-hidden="true">●</span>
+            <span id="talk-button-label">Push to talk</span>
+          </button>
+
+          <form id="message-form" class="message-form">
+            <label for="message-input">Ask Clicky</label>
+            <div class="message-row">
+              <input
+                id="message-input"
+                name="message"
+                type="text"
+                autocomplete="off"
+                placeholder="What am I looking at?"
+              />
+              <button class="send-button" type="submit">Send</button>
+            </div>
+          </form>
+
+          <div class="model-row">
+            <span>Model</span>
+            <button class="model-button" type="button">Sonnet 4.6 <span aria-hidden="true">⌄</span></button>
+          </div>
+        </div>
+
+        <footer class="panel-footer">
+          <button type="button">Settings</button>
+          <span>Control+Option</span>
+        </footer>
+      </section>
+
+      <section class="state-preview" aria-labelledby="state-preview-title">
+        <h2 id="state-preview-title">Preview state</h2>
+        <div class="state-buttons">
+          <button type="button" data-state="idle" aria-pressed="true">Idle</button>
+          <button type="button" data-state="listening" aria-pressed="false">Listening</button>
+          <button type="button" data-state="thinking" aria-pressed="false">Thinking</button>
+          <button type="button" data-state="response" aria-pressed="false">Response</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>

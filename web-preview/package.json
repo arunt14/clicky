@@ -1,0 +1,15 @@
+{
+  "name": "clicky-web-preview",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host=127.0.0.1 --port=4317 --strictPort",
+    "build": "vite build",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "vite": "^7.1.3"
+  }
+}

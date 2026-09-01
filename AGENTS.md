@@ -22,6 +22,7 @@ All API keys live on a Cloudflare Worker proxy — nothing sensitive ships in th
 - **Element Pointing**: Claude embeds `[POINT:x,y:label:screenN]` tags in responses. The overlay parses these, maps coordinates to the correct monitor, and animates the blue cursor along a bezier arc to the target.
 - **Concurrency**: `@MainActor` isolation, async/await throughout
 - **Analytics**: PostHog via `ClickyAnalytics.swift`
+- **Web Preview**: A deterministic Vite preview in `web-preview/` mirrors the companion panel for browser-based design validation without calling production services.
 
 ### API Proxy (Cloudflare Worker)
 
@@ -75,6 +76,9 @@ Worker vars: `ELEVENLABS_VOICE_ID`
 | `WindowPositionManager.swift` | ~262 | Window placement logic, Screen Recording permission flow, and accessibility permission helpers. |
 | `AppBundleConfiguration.swift` | ~28 | Runtime configuration reader for keys stored in the app bundle Info.plist. |
 | `worker/src/index.ts` | ~142 | Cloudflare Worker proxy. Three routes: `/chat` (Claude), `/tts` (ElevenLabs), `/transcribe-token` (AssemblyAI temp token). |
+| `web-preview/src/app.js` | ~80 | Deterministic browser-only companion-panel state and interaction model. |
+| `web-preview/src/styles.css` | ~300 | Light companion-panel preview tokens, layout, interaction states, and responsive behavior. |
+| `web-preview/tests/companion-panel.spec.ts` | ~100 | Playwright coverage for preview styling, states, interactions, keyboard behavior, and narrow viewport fit. |
 
 ## Build & Run
 
@@ -89,6 +93,29 @@ open leanring-buddy.xcodeproj
 ```
 
 **Do NOT run `xcodebuild` from the terminal** — it invalidates TCC (Transparency, Consent, and Control) permissions and the app will need to re-request screen recording, accessibility, etc.
+
+### Web preview
+
+```bash
+cd web-preview
+npm install
+npm run dev
+```
+
+## Testing
+
+### Environments
+web-preview = http://127.0.0.1:4317 (started by Playwright or `npm run dev`)
+
+### Authentication
+- Mode: none
+- MFA: none
+- Env vars: none
+
+### Test Conventions
+- Playwright tests live under `web-preview/tests/` and use `*.spec.ts`.
+- Prefer accessible role and label locators; use `data-testid` only when no semantic contract exists.
+- Run through `playwright.testing-agent.config.ts` with `TESTING_AGENT_SESSION_DIR` so evidence remains outside the repository.
 
 ## Cloudflare Worker
 
