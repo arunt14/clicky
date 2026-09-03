@@ -79,6 +79,29 @@ test("toggles the push-to-talk interaction", async ({ page }) => {
   await expect(pushToTalkButton).toHaveAttribute("aria-pressed", "false");
 });
 
+test("keeps preview interactions on the local server", async ({ page }) => {
+  const localServerOrigin = new URL(page.url()).origin;
+  const nonLocalRequestUrls: string[] = [];
+
+  page.on("request", (request) => {
+    const requestUrl = new URL(request.url());
+    if (requestUrl.origin !== localServerOrigin) {
+      nonLocalRequestUrls.push(request.url());
+    }
+  });
+
+  await page.reload();
+  await page.getByRole("button", { name: "Listening" }).click();
+  await page.getByRole("button", { name: "Response" }).click();
+  await page.getByLabel("Ask Clicky").fill("Explain this screen");
+  await page.getByRole("button", { name: "Send" }).click();
+
+  await expect(
+    page.getByText(/does not contact an external service/i),
+  ).toBeVisible();
+  expect(nonLocalRequestUrls).toEqual([]);
+});
+
 test("fits the narrow companion viewport without clipping", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
 

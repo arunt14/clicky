@@ -1,0 +1,57 @@
+name: Web preview PR verification
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - "web-preview/**"
+      - ".github/workflows/web-preview-pr-verification.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web-preview
+
+    steps:
+      - name: Check out the exact pull request head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web-preview/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build preview
+        run: npm run build
+
+      - name: Run exact-SHA verification
+        env:
+          TESTING_AGENT_SESSION_DIR: ${{ runner.temp }}/clicky-playwright
+        run: npx playwright test --config=playwright.testing-agent.config.ts
+
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-preview-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/clicky-playwright
+          if-no-files-found: error
